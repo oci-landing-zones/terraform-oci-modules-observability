@@ -1,6 +1,7 @@
 # Copyright (c) 2026 Oracle and/or its affiliates.
 # Licensed under the Universal Permissive License v 1.0 as shown at https://oss.oracle.com/licenses/upl.
 
+# For internal use by the Logging module only.
 terraform {
   required_providers {
     oci = {
