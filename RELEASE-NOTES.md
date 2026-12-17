@@ -1,3 +1,9 @@
+# Unreleased - 0.3.1
+
+## Fixes
+
+1. [Logging](./logging/) can now discover existing flow log targets during upstream updates that previously caused `Invalid for_each argument`. Logging uses an internal child module to validate each compartment separately, avoiding the intermittent `Missing pending object in plan` error on Terraform 1.5. Existing log keys and managed resource addresses stay the same. No state migration is required. An upgrade can still update the `ocilz-terraform-module` tag in place. See [Orchestrator issue #90](https://github.com/oci-landing-zones/terraform-oci-modules-orchestrator/issues/90) and [planning for new targets](./logging/README.md#issues).
+
 # October 26, 2026 Release Notes - 0.3.0
 
 ## Updates
