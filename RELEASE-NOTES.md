@@ -2,7 +2,7 @@
 
 ## Fixes
 
-1. [Logging module](./logging/): Fixed an unnecessary validation dependency that could defer flow-log inventory reads and cause `Invalid for_each argument` for existing targets during upstream updates. Discovery now references the validated compartment ID directly. Existing `flow_logs` configuration, outputs, log keys and resource addresses are unchanged; no state migration is required. See [Orchestrator issue #90](https://github.com/oci-landing-zones/terraform-oci-modules-orchestrator/issues/90).
+1. [Logging](./logging/) can now discover existing flow log targets during upstream updates that previously caused `Invalid for_each argument`. Subnet, VNIC attachment and network load balancer lookups now reference the corresponding compartment ID directly. Existing log keys and resource addresses stay the same. No state migration is required. An upgrade can still update the `ocilz-terraform-module` tag in place. See [Orchestrator issue #90](https://github.com/oci-landing-zones/terraform-oci-modules-orchestrator/issues/90) and [planning for new targets](./logging/README.md#issues).
 
 # October 26, 2026 Release Notes - 0.3.0
 
