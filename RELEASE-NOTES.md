@@ -2,7 +2,7 @@
 
 ## Fixes
 
-1. [Logging](./logging/) can now discover existing flow log targets during upstream updates that previously caused `Invalid for_each argument`. Subnet, VNIC attachment and network load balancer lookups now reference the corresponding compartment ID directly. Existing log keys and resource addresses stay the same. No state migration is required. An upgrade can still update the `ocilz-terraform-module` tag in place. See [Orchestrator issue #90](https://github.com/oci-landing-zones/terraform-oci-modules-orchestrator/issues/90) and [planning for new targets](./logging/README.md#issues).
+1. [Logging](./logging/) can now discover existing flow log targets during upstream updates that previously caused `Invalid for_each argument`. Each compartment lookup runs in its own child module so that Terraform 1.5 can validate the result without the intermittent `Missing pending object in plan` error. Existing log keys and managed resource addresses stay the same. No state migration is required. An upgrade can still update the `ocilz-terraform-module` tag in place. See [Orchestrator issue #90](https://github.com/oci-landing-zones/terraform-oci-modules-orchestrator/issues/90) and [planning for new targets](./logging/README.md#issues).
 
 # October 26, 2026 Release Notes - 0.3.0
 
