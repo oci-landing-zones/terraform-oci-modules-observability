@@ -117,9 +117,6 @@ To disable Logging Analytics, navigate to the Logging Analytics service page on 
   - **freeform_tags**: (Optional) The log freeform tags. *default_freeform_tags* is used if undefined.
 
 ### Defining Flow Logs
-
-Logging calls the [flow-log-compartment](./modules/flow-log-compartment/) child module automatically. It is for internal use only.
-
 - **flow_logs**: A map of flow logs. **Use this when defining flow logs in bulk within specified compartments**. Logs are created in the same compartment as the enclosing flow log group.
   - **name_prefix**: (Optional) a prefix to flow log names.
   - **log_group_id**: The log group. This attribute is overloaded: it can be either one of the reference keys defined in *log_groups* attribute, a log group OCID or a reference key defined in *log_groups_dependency* variable. See [External Dependencies](#extdep) section.
