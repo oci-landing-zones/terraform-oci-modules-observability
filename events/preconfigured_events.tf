@@ -87,7 +87,7 @@ locals {
     }
     exainfra = { # deprecated, use database-infra instead
       description = "CIS Landing Zone Exadata Cloud Service events."
-      conditions = ["com.oraclecloud.databaseservice.exadatainfrastructure.critical"]
+      conditions  = ["com.oraclecloud.databaseservice.exadatainfrastructure.critical"]
     }
     database-infra = {
       description = "CIS Landing Zone cloud database infrastructure events."

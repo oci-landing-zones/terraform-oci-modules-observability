@@ -112,7 +112,7 @@ To disable Logging Analytics, navigate to the Logging Analytics service page on 
   - **category**: The category name within each service. This is service specific and valid values may change over time. See [Services Integrated with the Logging Services and their Categories](#services).
   - **resource_id**: The resource id to create the log for.
   - **is_enabled**: (Optional) Whether the log is enabled. Default is true.
-  - **retention_duration**: (Optional) The log retention duration in 30-day increments. Valida values are 30, 60, 90, 120, 150, 180. Default is 30. 
+  - **retention_duration** (Optional) Retention in days for service logs. Defaults to 90. Set a multiple of 30 from 30 to 180. With `enable_cis_checks` enabled, the minimum is 90 days.
   - **defined_tags**: (Optional) The log defined tags. *default_defined_tags* is used if undefined.
   - **freeform_tags**: (Optional) The log freeform tags. *default_freeform_tags* is used if undefined.
 
@@ -123,7 +123,7 @@ To disable Logging Analytics, navigate to the Logging Analytics service page on 
   - **target_resource_type** The target resource type for flow logs. Valid values: "vcn", "subnet", "vnic".
   - **target_compartment_ids** The list of compartments containing the resources of type defined in target_resource_type to create flow logs for. The module searches for all resources of target_resource_type in these compartments. For "vnic" target_resource_type, NLB (Network Load Balancer) private IP VNICs are also included.
   - **is_enabled**: (Optional) Whether the flow logs are enabled. Default is true.
-  - **retention_duration**: (Optional) The flow log retention duration in 30-day increments. Valida values are 30, 60, 90, 120, 150, 180. Default is 30. 
+  - **retention_duration** (Optional) Retention in days for flow logs. Defaults to 90. Set a multiple of 30 from 30 to 180. With `enable_cis_checks` enabled, the minimum is 90 days.
   - **defined_tags**: (Optional) The flow log defined tags. *default_defined_tags* is used if undefined.
   - **freeform_tags**: (Optional) The flow log freeform tags. *default_freeform_tags* is used if undefined.
 
@@ -219,90 +219,22 @@ An optional feature, external dependencies are resources managed elsewhere that 
    ```
    Avoid this error by first checking in your Oracle Cloud Console if Logging Analytics has been enabled. If it has been enabled, set the `onboard_logging_analytics` variable to `false`.
 
-2. *bucket_logs* and *flow_logs* attributes should not be used if this module is used in conjunction with another module that creates the compartments referenced in *target_compartment_ids* attribute of *bucket_logs* and *flow_logs*. Such an attempt makes Terraform plan to fail with the following error:
-    ```
-    Error: Invalid for_each argument
+2. **Terraform reports `Invalid for_each argument` during log discovery.** Terraform needs the list of targets during planning to determine which log instances to manage. If a data source will be read during apply, Terraform may be unable to determine the keys for `oci_logging_log.flow_logs` or `oci_logging_log.bucket_logs`.
 
-      on .terraform/modules/oci_lz_orchestrator.oci_lz_logging/logging/bucket_logs.tf line 38, in data "oci_objectstorage_bucket_summaries" "these" 
+   **Existing targets.** Keep your [flow log configuration](./examples/flow_logs/) and its keys when upgrading. Check that each entry in `target_compartment_ids` is a known OCID or a key that resolves to one through `compartments_dependency`. If Terraform still defers a lookup, check for a module-wide `depends_on`. It can delay discovery even when the only pending change is a tag update.
 
-      38:   for_each = toset(local.bucket_logs_compartment_ids)
+   **New targets.** Discovery only finds resources that exist during planning. To create a subnet and its flow log in one apply, use a fixed `service_logs` key. The subnet OCID can remain unknown until apply. This example belongs in the caller's `logging_configuration` in a `.tf` file and assumes a log group keyed by `NETWORK`.
 
-        ├────────────────
+   ```hcl
+   service_logs = {
+     APP_SUBNET_FLOW = {
+       name         = "app-subnet-flow"
+       log_group_id = "NETWORK"
+       service      = "flowlogs"
+       category     = "subnet"
+       resource_id  = oci_core_subnet.app.id
+     }
+   }
+   ```
 
-        │ local.bucket_logs_compartment_ids is tuple with 3 elements
-
-    The "for_each" set includes values derived from resource attributes that
-
-    cannot be determined until apply, and so Terraform cannot determine the full
-
-    set of keys that will identify the instances of this resource.
-
-    When working with unknown values in for_each, it's better to use a map value
-
-    where the keys are defined statically in your configuration and where only
-
-    the values contain apply-time results.
-
-    Alternatively, you could use the -target planning option to first apply only
-
-    the resources that the for_each value depends on, and then apply a second
-
-    time to fully converge.
-
-    Error: Invalid for_each argument
-
-      on .terraform/modules/oci_lz_orchestrator.oci_lz_logging/logging/flow_logs.tf line 115, in data "oci_identity_compartment" "these" 
-
-    115:   for_each = toset(local.flow_logs_compartment_ids)
-
-        ├────────────────
-
-        │ local.flow_logs_compartment_ids is tuple with 1 element
-
-    The "for_each" set includes values derived from resource attributes that
-
-    cannot be determined until apply, and so Terraform cannot determine the full
-
-    set of keys that will identify the instances of this resource.
-
-    When working with unknown values in for_each, it's better to use a map value
-
-    where the keys are defined statically in your configuration and where only
-
-    the values contain apply-time results.
-
-    Alternatively, you could use the -target planning option to first apply only
-
-    the resources that the for_each value depends on, and then apply a second
-
-    time to fully converge.
-
-    Error: Invalid for_each argument
-
-      on .terraform/modules/oci_lz_orchestrator.oci_lz_logging/logging/flow_logs.tf line 137, in data "oci_core_vcns" "these" 
-
-    137:   for_each = toset(local.flow_logs_compartment_ids)
-
-        ├────────────────
-
-        │ local.flow_logs_compartment_ids is tuple with 1 element
-
-    The "for_each" set includes values derived from resource attributes that
-
-    cannot be determined until apply, and so Terraform cannot determine the full
-
-    set of keys that will identify the instances of this resource.
-
-    When working with unknown values in for_each, it's better to use a map value
-
-    where the keys are defined statically in your configuration and where only
-
-    the values contain apply-time results.
-
-    Alternatively, you could use the -target planning option to first apply only
-
-    the resources that the for_each value depends on, and then apply a second
-
-    time to fully converge. 
-    ```
-In such scenario, create logs using the *service_logs* attribute instead. 
+   Avoid covering the same subnet with a `flow_logs` rule that would discover it on the next plan. Moving an existing log from `flow_logs` to `service_logs` changes its Terraform resource address. Review the plan for unintended log deletion or replacement before applying.
