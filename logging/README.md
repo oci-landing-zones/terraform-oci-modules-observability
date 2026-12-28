@@ -117,6 +117,15 @@ To disable Logging Analytics, navigate to the Logging Analytics service page on 
   - **freeform_tags**: (Optional) The log freeform tags. *default_freeform_tags* is used if undefined.
 
 ### Defining Flow Logs
+
+> [!WARNING]
+> **Set up flow log discovery for new VNICs and network load balancers (NLBs) in two stages.**
+>
+> With `target_resource_type = "vnic"`, the module discovers VNICs during planning, including those associated with NLB private IPs. If the compartment OCID is unknown, Terraform can report [`Invalid for_each argument`](#issues). In an existing compartment, the plan can omit logs for targets created in the same apply.
+>
+> 1. Omit only the new `flow_logs` rules and apply the configuration to create the workloads, NLBs and log groups. Setting `is_enabled = false` still runs discovery.
+> 2. Add the new rules and run `terraform plan`. Verify that the expected logs appear in the plan, then apply again.
+
 - **flow_logs**: A map of flow logs. **Use this when defining flow logs in bulk within specified compartments**. Logs are created in the same compartment as the enclosing flow log group.
   - **name_prefix**: (Optional) a prefix to flow log names.
   - **log_group_id**: The log group. This attribute is overloaded: it can be either one of the reference keys defined in *log_groups* attribute, a log group OCID or a reference key defined in *log_groups_dependency* variable. See [External Dependencies](#extdep) section.
